@@ -78,16 +78,36 @@ function parseActivities(html) {
     })
   }
 
-  return [...new Map(activities.map((item) => [item.id, item])).values()]
+  const uniqueById = [...new Map(activities.map((item) => [item.id, item])).values()]
+  // The calendar sometimes lists the same event twice under different aid values.
+  return [...new Map(uniqueById.map((item) => [`${item.title}|${item.time}|${item.location}`, item])).values()]
+}
+
+async function resolveImageSource(activity) {
+  if (activity.imageSource) return activity.imageSource
+
+  // Some calendar entries have no thumbnail; fall back to the poster on the detail page.
+  const response = await fetch(activity.url, {
+    headers: { 'user-agent': USER_AGENT, referer: SOURCE_URL },
+    signal: AbortSignal.timeout(20_000)
+  })
+  if (!response.ok) return ''
+
+  const html = await response.text()
+  const candidate = [...html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi)]
+    .map((match) => match[1])
+    .find((src) => /\/attachment\//i.test(src))
+  return candidate ? new URL(candidate, SOURCE_URL).href : ''
 }
 
 async function downloadImage(activity) {
-  if (!activity.imageSource) return ''
+  const imageSource = await resolveImageSource(activity)
+  if (!imageSource) return ''
 
-  const sourceExt = extname(new URL(activity.imageSource).pathname).toLowerCase()
+  const sourceExt = extname(new URL(imageSource).pathname).toLowerCase()
   const extension = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(sourceExt) ? sourceExt : '.jpg'
   const filename = `${activity.id}${extension}`
-  const response = await fetch(activity.imageSource, {
+  const response = await fetch(imageSource, {
     headers: { 'user-agent': USER_AGENT, referer: SOURCE_URL },
     signal: AbortSignal.timeout(20_000)
   })
