@@ -225,6 +225,42 @@
   top: 0;
 }
 
+/* 同好社群搜索 */
+.qq-group-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.qq-group-search label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--site-card-radius);
+  background: var(--site-card-bg);
+  font-size: 16px;
+}
+
+.qq-group-search label:focus-within {
+  border-color: var(--vp-c-brand-1);
+}
+
+.qq-group-search input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  font-size: inherit;
+  color: var(--vp-c-text-1);
+}
+
 /* QQ 同好社群卡片 */
 .qq-group-card {
   padding-right: 70px;
